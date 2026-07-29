@@ -1,11 +1,13 @@
-# Efficient Oriented Multi-Class Vehicle Detection in the Indian Landscape
-### *Aerial Image Analysis: Detection of Multiclass Traffic Objects on Indian Roads*
+# Efficient Aerial Image Analysis: Detection of Multiclass Traffic Objects on Indian Roads
+### *A Study on Domain Adaptation, Embedding-Based Similarity Analysis, and Low-Data Fine-Tuning using the DRASHTI-HaOBB and JATAYU datasets*
 
 ---
 
 ## 📖 Abstract & Overview
 
-The project aims to study the need to fine-tune the pretrained object detection models over the datasets the model has never seen. Using the existing architecture to produce good results over the pretrained models. We aim at Oriented Bounding Boxes detection over the aerial imagery. For this we used the only available Indian dataset with head aligned OBB annotations for detection purpose which is DRASTHI-HaOBB.
+The project aims to study the necessity of fine-tuning pretrained object detection models on datasets capturing the unstructured nature of Indian traffic. We establish that state-of-the-art models, specifically YOLOv11s, perform poorly out of the box on Indian aerial imagery without domain-specific adaptation. We aim at Oriented Bounding Boxes (OBB) detection over aerial imagery using the DRASHTI-HaOBB dataset. 
+
+Furthermore, this project conducts a semantic redundancy analysis using DINOv2 embeddings and the FAISS library to measure dataset repetitiveness. Guided by this analysis, we perform low-data fine-tuning experiments on randomly sampled subsets (10%, 5%, 2%, and 1%) to demonstrate how annotation costs can be drastically reduced while maintaining high detection performance. Finally, we test the cross-dataset generalization of our model on an independent, unseen Indian dataset known as JATAYU.
 
 ---
 
@@ -21,31 +23,36 @@ The project aims to study the need to fine-tune the pretrained object detection 
     <td><img src="demo/r/4.jpg" alt="Detection Sample 4" width="100%"></td>
   </tr>
 </table>
-## 🛰️ Dataset Highlights: DRASHTI-HaOBB
 
-This project utilizes the **DRASHTI-HaOBB** (Drone nadiR-view Annotated images of vehicles dataseT for India with Heading-angle Oriented Bounding Box) dataset, curated to capture unstructured and dense traffic conditions on Indian roads.
+## 🛰️ Dataset Highlights
 
-* **Massive Scale & Volume:** Comprises **27,577 high-resolution 4K images** ($3840 \times 2160$) containing nearly **1.3 million vehicle samples**.
-* **Multiclass Indian Traffic:** Covers **14 diverse vehicle classes** prevalent in urban and highway environments, ranging from standard personal transit to specialized heavy commercial vehicles (*Auto3WCargo, AutoRicksaw, Bus, Container, Mixer, MotorCycle, PickUp, SUV, Sedan, Tanker, Tipper, Trailer, Truck, Van*).
-* **Geometry-Aware Annotations:** Unlike traditional horizontal bounding boxes (HBB), annotations are formatted as **Oriented Bounding Boxes (OBB)** using 4-point closed polygons ($x_1, y_1, x_2, y_2, x_3, y_3, x_4, y_4$) supplemented with **360° heading angles** to capture precise vehicle directionality.
-* **Key Computer Vision Challenges:** The dataset introduces extreme real-world complexities, including:
-  * **High Object Density:** Severe overcrowding and unstructured lane discipline.
-  * **Small Object Sizes:** Tiny pixel footprints for motorized 2-wheelers and 3-wheelers captured from high drone altitudes.
-  * **Arbitrary Orientations:** Vehicles positioned at complex angles across intersections and roundabouts.
-  * **Background Complexity:** Cluttered urban backdrops, trees, and shadows that mimic vehicle shapes.
+### Primary Dataset: DRASHTI-HaOBB
+This project utilizes the **DRASHTI-HaOBB** dataset as the primary training and evaluation resource.
+* **Massive Scale & Volume:** Comprises **27,577 aerial images** collected over Indian roads.
+* **Multiclass Indian Traffic:** Contains annotations across **14 diverse vehicle classes** including Auto3WCargo, AutoRicksaw, Bus, Container, Mixer, MotorCycle, PickUp, SUV, Sedan, Tanker, Tipper, Trailer, Truck, and Van.
+* **Geometry-Aware Annotations:** Annotations utilize Oriented Bounding Boxes (OBB) using coordinates (x1, y1, x2, y2, x3, y3, x4, y4) to capture precise vehicle directionality. The dataset shows a discrete orientation-angle pattern with spikes near 0°, 90°, 180°, and 270°, consistent with vehicles aligning with road directions.
+* **High Redundancy Profile:** Analysis via DINOv2 and FAISS revealed the dataset is highly visually repetitive, showing a median similarity density score of 0.98. 
+
+### Secondary Dataset: JATAYU
+* JATAYU is a large-scale Indian UAV dataset built for vehicle detection under mixed-traffic conditions. 
+* In this project, it is used purely as an unlabelled test bed to evaluate cross-dataset generalization without any additional model training.
 
 ---
 
 ## 📊 Quantitative Benchmarks
 
-Evaluation performed on the DRASHTI-HaOBB test split across all 14 vehicle classes.
+The following evaluations were performed using the YOLOv11s-OBB architecture evaluated on a 90% held-out test split of the DRASHTI-HaOBB dataset.
 
-| Model Pipeline | Labeled Data % | mAP@0.5 | mAP@0.5:0.95 | Macro-mAP | Mean Abs Angle Error (MAAE) | Inference Time (ms) | FPS |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Pre-trained Baseline (Random)** | 10% | *--* | *--* | *--* | *--* | *--* | *--* |
-| **Finetune (Random)** | 10% | *--* | *--* | *--* | *--* | *--* | *--* |
+| Data Used | Epochs | Batch Size | Precision | Recall | mAP@0.5 | mAP@0.5:0.95 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Pre-trained Baseline** | - | - | 0.00546 | 0.04420 | 0.000674 | - |
+| **10% Subset** | 150 | 2 | 0.996 | 0.995 | 0.995 | 0.980 |
+| **10% Subset** | 30 | 16 | 0.992 | 0.990 | 0.995 | 0.959 |
+| **5% Subset** | 30 | 16 | 0.985 | 0.977 | 0.993 | 0.939 |
+| **2% Subset** | 30 | 16 | 0.953 | 0.935 | 0.978 | 0.895 |
+| **1% Subset** | 30 | 16 | 0.806 | 0.820 | 0.887 | 0.784 |
 
-*(Note: Replace `--` placeholders with finalized experimental metrics prior to publication).*
+> **Note on Overhead Detection Challenges:** Across all fine-tuning runs, the `MotorCycle` class consistently recorded the lowest precision compared to larger vehicle classes like buses and trucks. This reflects the distinct difficulty of detecting small, densely clustered two-wheelers from a direct overhead drone altitude.
 
 ---
 
@@ -54,18 +61,19 @@ Evaluation performed on the DRASHTI-HaOBB test split across all 14 vehicle class
 ### Software & Frameworks
 * **Language:** Python 3.12+
 * **Deep Learning Framework:** PyTorch
-* **Object Detection Engine:** Ultralytics YOLO (v11s)
+* **Object Detection Engine:** Ultralytics YOLO (v11s-OBB)
+* **Similarity & Embeddings:** DINOv2, FAISS (Facebook AI Similarity Search)
 * **Development Environments:** Visual Studio Code, Jupyter Notebooks / Kaggle
 
 ### Hardware Specifications
 * **Cloud Compute:** NVIDIA Tesla T4 GPU (16 GB GDDR6 VRAM)
 * **Workstation Compute:** NVIDIA TITAN Xp GPU (12 GB GDDR5X VRAM)
 
+---
 
-
-## Folder Structure
-```
-ISI-YOLO-Project/
+## 📁 Folder Structure
+```text
+Efficient-Aerial-Image-Analysis_Detection-of-Multiclass-Traffic-Objects-on-Indian-Roads/
 ├── data/         # Datasets (local only — NOT pushed to GitHub, see .gitignore)
 ├── notebooks/    # Jupyter notebooks (one per task/person)
 ├── src/          # Reusable Python code (e.g. box-drawing, helper functions)
@@ -105,5 +113,7 @@ pip freeze > requirements.txt
 
 ## 📚 References & Acknowledgments
 
+* **Project Report:** Sarkar, S., Ray, S., & Khemka, U. (2026). *Efficient Aerial Image Analysis: Detection of Multiclass Traffic Objects on Indian Roads*. Project Report, Technology Innovation Hub (TIH), Indian Statistical Institute (ISI), Kolkata.
 * **Dataset Paper:** Bhavsar, Y. M., Zaveri, M. S., Raval, M. S., Patel, K. R., & Zaveri, S. B. (2026). *Drone Nadir-View Annotated Images of Vehicles Detection Dataset for India With Heading-Angle Oriented Bounding Box (DRASHTI-HaOBB)*. IEEE Data Descriptions, 3, 192-202.
-* **Project Report:** Sarkar, S., Ray, S., & Khemka, U. (2026). *Aerial Image Analysis: Detection of Multiclass Traffic Objects on Indian Roads*. Project Report, Technology Innovation Hub (TIH), Indian Statistical Institute (ISI), Kolkata.
+* **Dataset Paper:** Maji, A., Preetham, K., & Ghosh, I. (2024). *JATAYU: A Large-Scale Indian UAV Dataset for Vehicle Detection and Tracking*.
+* **Core Technologies:** [DINOv2](https://github.com/facebookresearch/dinov2) (Oquab et al., 2023), [FAISS](https://github.com/facebookresearch/faiss) (Johnson et al., 2019), and [YOLO11 OBB](https://docs.ultralytics.com/tasks/obb/) (Ultralytics).
