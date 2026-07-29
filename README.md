@@ -117,3 +117,4 @@ pip freeze > requirements.txt
 * **Dataset Paper:** Bhavsar, Y. M., Zaveri, M. S., Raval, M. S., Patel, K. R., & Zaveri, S. B. (2026). *Drone Nadir-View Annotated Images of Vehicles Detection Dataset for India With Heading-Angle Oriented Bounding Box (DRASHTI-HaOBB)*. IEEE Data Descriptions, 3, 192-202.
 * **Dataset Paper:** Maji, A., Preetham, K., & Ghosh, I. (2024). *JATAYU: A Large-Scale Indian UAV Dataset for Vehicle Detection and Tracking*.
 * **Core Technologies:** [DINOv2](https://github.com/facebookresearch/dinov2) (Oquab et al., 2023), [FAISS](https://github.com/facebookresearch/faiss) (Johnson et al., 2019), and [YOLO11 OBB](https://docs.ultralytics.com/tasks/obb/) (Ultralytics).
+* **Main Repo:** [Link](https://github.com/satwiksarkar/Aerial_Image_Analysis_ISI_SS/tree/basic)
