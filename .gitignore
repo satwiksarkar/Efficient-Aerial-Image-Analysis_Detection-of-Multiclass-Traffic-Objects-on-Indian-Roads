@@ -1,0 +1,21 @@
+# Data
+data/*
+!data/.gitkeep
+
+# Virtual environment
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs & env
+*.log
+.env
+
+# OS
+.DS_Store
+Thumbs.db
